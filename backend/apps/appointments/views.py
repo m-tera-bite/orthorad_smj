@@ -484,6 +484,7 @@ class DashboardSummaryView(APIView):
                 "time": timezone.localtime(a.scheduled_at).strftime("%H:%M"),
                 "patient_name": a.patient_name,
                 "service_name": a.service_names,
+                "service_list": [s.name for s in a.service_list],
                 "room": a.room,
                 "status": a.status,
             }

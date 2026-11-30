@@ -4,6 +4,7 @@ import api from "../../api/client";
 import UploadModal, { AppointmentOption, ReportFile } from "../../components/dashboard/UploadModal";
 import UploadResultsButton from "../../components/dashboard/UploadResultsButton";
 import { fuzzyFilter } from "../../lib/fuzzySearch";
+import { ServiceLines, appointmentBand, appointmentRowClass } from "../../components/ui/AppointmentRows";
 
 interface ReportData {
   id: number;
@@ -18,6 +19,7 @@ interface AppointmentRow {
   date_of_birth: string | null;
   report_access_code: string | null;
   service_name: string;
+  service_list?: string[];
   scheduled_at: string;
   status: string;
   referring_partner: number | null;
@@ -282,12 +284,18 @@ export default function Reportes() {
                     return (
                       <tr
                         key={a.id}
-                        style={{ backgroundColor: i % 2 === 0 ? "#ffffff" : "#fffcf7" }}
+                        className={appointmentRowClass}
+                        style={appointmentBand(i).row}
                       >
-                        <td className="px-5 py-3 text-primary font-montserrat font-bold text-[14px] truncate max-w-[180px]">
+                        <td
+                          className="px-5 py-3 text-primary font-montserrat font-bold text-[14px] truncate max-w-[180px]"
+                          style={appointmentBand(i).strip}
+                        >
                           {a.patient_name}
                         </td>
-                        <td className="px-5 py-3 text-text truncate max-w-[160px]">{a.service_name}</td>
+                        <td className="px-5 py-3 text-text min-w-[160px] max-w-[240px]">
+                          <ServiceLines names={a.service_list} fallback={a.service_name} />
+                        </td>
                         <td className="px-5 py-3 text-text whitespace-nowrap">{formatDateTime(a.scheduled_at)}</td>
                         <td className="px-5 py-3">
                           <span

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import api from "../../api/client";
 import { fuzzyFilter } from "../../lib/fuzzySearch";
+import { ServiceLines, appointmentBand, appointmentRowClass } from "../../components/ui/AppointmentRows";
 
 interface ReportFile {
   id: number;
@@ -97,6 +98,7 @@ interface AppointmentRow {
   patient_name: string;
   patient_email: string;
   service_name: string;
+  service_list?: string[];
   scheduled_at: string;
   status: string;
   report: ReportData | null;
@@ -246,11 +248,16 @@ export default function Resultados() {
                     const files = a.report?.files ?? [];
                     const uploaded = files.length > 0;
                     return (
-                      <tr key={a.id} style={{ backgroundColor: i % 2 === 0 ? "#ffffff" : "#fffcf7" }}>
-                        <td className="px-5 py-3 text-primary font-montserrat font-bold text-[14px] truncate max-w-[180px]">
+                      <tr key={a.id} className={appointmentRowClass} style={appointmentBand(i).row}>
+                        <td
+                          className="px-5 py-3 text-primary font-montserrat font-bold text-[14px] truncate max-w-[180px]"
+                          style={appointmentBand(i).strip}
+                        >
                           {a.patient_name}
                         </td>
-                        <td className="px-5 py-3 text-text truncate max-w-[160px]">{a.service_name}</td>
+                        <td className="px-5 py-3 text-text min-w-[160px] max-w-[240px]">
+                          <ServiceLines names={a.service_list} fallback={a.service_name} />
+                        </td>
                         <td className="px-5 py-3 text-text whitespace-nowrap">{formatDateTime(a.scheduled_at)}</td>
                         <td className="px-5 py-3">
                           <span

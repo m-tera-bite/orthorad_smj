@@ -3,6 +3,7 @@ import api from "../api/client";
 import NewAppointmentModal from "../components/dashboard/NewAppointmentModal";
 import UploadModal from "../components/dashboard/UploadModal";
 import UploadResultsButton from "../components/dashboard/UploadResultsButton";
+import { ServiceLines, appointmentBand } from "../components/ui/AppointmentRows";
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -17,6 +18,7 @@ interface AppointmentRow {
   time: string;
   patient_name: string;
   service_name: string;
+  service_list?: string[];
   room: string;
   status: string;
 }
@@ -291,12 +293,13 @@ export default function Dashboard() {
                       summary.todays_appointments.map((appt, i) => (
                         <div
                           key={appt.id}
-                          className="flex items-center"
+                          className="flex items-center border-b border-divider/70 last:border-b-0"
                           style={{
-                            height: 70,
+                            minHeight: 70,
                             padding: "10px 20px",
                             gap: 20,
-                            backgroundColor: i % 2 === 0 ? "#ffffff" : "#fffcf7",
+                            ...appointmentBand(i).row,
+                            ...appointmentBand(i).strip,
                           }}
                         >
                           <div
@@ -311,10 +314,10 @@ export default function Dashboard() {
                             <p className="text-primary font-montserrat font-bold text-[16px] truncate">
                               {appt.patient_name}
                             </p>
-                            <p className="text-secondary font-quicksand text-[13px] truncate">
-                              {appt.service_name}
-                              {appt.room ? ` · ${appt.room}` : ""}
-                            </p>
+                            <div className="text-secondary font-quicksand text-[13px]">
+                              <ServiceLines names={appt.service_list} fallback={appt.service_name} />
+                              {appt.room ? <p className="text-text/60">{appt.room}</p> : null}
+                            </div>
                           </div>
                           <div
                             className={`flex-shrink-0 flex items-center justify-center rounded-[10px] text-white font-montserrat font-bold text-[12px] ${

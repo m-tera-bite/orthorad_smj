@@ -5,6 +5,7 @@ import NewAppointmentModal from "../../components/dashboard/NewAppointmentModal"
 import ConfirmDialog from "../../components/ui/ConfirmDialog";
 import UploadModal, { AppointmentOption, ReportFile } from "../../components/dashboard/UploadModal";
 import UploadResultsButton from "../../components/dashboard/UploadResultsButton";
+import { ServiceLines, appointmentBand, appointmentRowClass } from "../../components/ui/AppointmentRows";
 
 interface Appointment {
   id: number;
@@ -15,6 +16,7 @@ interface Appointment {
   service: number | null;
   services: number[];
   service_name: string;
+  service_list?: string[];
   referring_partner: number | null;
   referring_partner_name: string | null;
   scheduled_at: string;
@@ -232,20 +234,18 @@ export default function Citas() {
                   </tr>
                 </thead>
                 <tbody>
-                  {filtered.map((a, i) => (
+                  {filtered.map((a, i) => {
+                    const band = appointmentBand(
+                      i,
+                      a.status === "in_progress" ? "rgba(63,110,122,0.08)" : undefined
+                    );
+                    return (
                     <tr
                       key={a.id}
-                      className={`${a.status === "completed" ? "opacity-60" : ""}`}
-                      style={{
-                        backgroundColor:
-                          a.status === "in_progress"
-                            ? "rgba(63,110,122,0.06)"
-                            : i % 2 === 0
-                            ? "#ffffff"
-                            : "#fffcf7",
-                      }}
+                      className={`${appointmentRowClass} ${a.status === "completed" ? "opacity-60" : ""}`}
+                      style={band.row}
                     >
-                      <td className="px-5 py-3 text-text whitespace-nowrap">{formatDate(a.scheduled_at)}</td>
+                      <td className="px-5 py-3 text-text whitespace-nowrap" style={band.strip}>{formatDate(a.scheduled_at)}</td>
                       <td className="px-5 py-3 text-primary font-montserrat font-bold text-[14px] whitespace-nowrap">
                         {formatTime(a.scheduled_at)}
                       </td>
@@ -258,7 +258,9 @@ export default function Citas() {
                       >
                         {a.referring_partner_name ?? ""}
                       </td>
-                      <td className="px-5 py-3 text-text truncate max-w-[150px]">{a.service_name}</td>
+                      <td className="px-5 py-3 text-text min-w-[160px] max-w-[240px]">
+                        <ServiceLines names={a.service_list} fallback={a.service_name} />
+                      </td>
                       <td className="px-5 py-3 text-text">{a.room || "—"}</td>
                       <td className="px-5 py-3">
                         <select
@@ -311,7 +313,8 @@ export default function Citas() {
                         </div>
                       </td>
                     </tr>
-                  ))}
+                    );
+                  })}
                 </tbody>
               </table>
             </div>

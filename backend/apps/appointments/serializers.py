@@ -88,6 +88,11 @@ class AppointmentSerializer(serializers.ModelSerializer):
     # Comma-joined names of all services — every list/detail screen reads
     # this one string, so they show multi-service appointments unchanged.
     service_name = serializers.CharField(source="service_names", read_only=True)
+    # Same names as a list, so screens can show one service per line.
+    service_list = serializers.SerializerMethodField()
+
+    def get_service_list(self, obj):
+        return [s.name for s in obj.service_list]
     referring_partner_name = serializers.CharField(
         source="referring_partner.name", read_only=True, default=None
     )
@@ -196,6 +201,7 @@ class AppointmentSerializer(serializers.ModelSerializer):
             "services",
             "service",
             "service_name",
+            "service_list",
             "referring_partner",
             "referring_partner_name",
             "scheduled_at",
