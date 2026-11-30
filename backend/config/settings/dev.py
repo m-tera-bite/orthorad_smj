@@ -14,7 +14,7 @@ ALLOWED_HOSTS = ["localhost", "127.0.0.1","orthorad-smj-prod-9ebfb0f7fb68.heroku
 EMAIL_BACKEND = config("EMAIL_BACKEND", default="django.core.mail.backends.console.EmailBackend")
 
 DATABASES = {
-    "default": dj_database_url.parse(config("SUPABASE_URI"))
+    "default": apply_db_schema(dj_database_url.parse(config("SUPABASE_URI")))
 }
 
 CORS_ALLOWED_ORIGINS = [

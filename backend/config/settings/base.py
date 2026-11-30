@@ -3,6 +3,27 @@ from decouple import config
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
 
+# Postgres schema the app reads/writes. Empty (the default) means Postgres'
+# normal search_path, i.e. the `public` schema where production data lives.
+# Set DB_SCHEMA=staging to work against the isolated staging copy instead
+# (see `python manage.py setup_staging`).
+DB_SCHEMA = config("DB_SCHEMA", default="")
+
+
+def apply_db_schema(db_config):
+    """Pins the connection's search_path to DB_SCHEMA — and *only* that
+    schema, with no fallback to `public`, so a table missing from staging
+    errors out instead of silently touching production data. Requires a
+    session-mode connection (Supabase session pooler on port 5432 or a
+    direct connection); the transaction pooler (6543) drops this option."""
+    if not DB_SCHEMA:
+        return db_config
+    if not DB_SCHEMA.isidentifier() or DB_SCHEMA.lower() == "public":
+        raise ValueError(f"DB_SCHEMA inválido: {DB_SCHEMA!r}")
+    db_config.setdefault("OPTIONS", {})["options"] = f"-c search_path={DB_SCHEMA}"
+    return db_config
+
+
 SECRET_KEY = config("SECRET_KEY", default="change-me-in-production")
 
 INSTALLED_APPS = [

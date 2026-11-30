@@ -21,7 +21,7 @@ SESSION_COOKIE_SECURE = True
 CSRF_COOKIE_SECURE = True
 
 DATABASES = {
-    "default": dj_database_url.config(env="DATABASE_URL")
+    "default": apply_db_schema(dj_database_url.config(env="DATABASE_URL"))
 }
 
 CORS_ALLOWED_ORIGINS = config("CORS_ALLOWED_ORIGINS", default="").split(",")
