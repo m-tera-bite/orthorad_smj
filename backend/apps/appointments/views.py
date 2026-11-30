@@ -32,7 +32,6 @@ _APPOINTMENT_TRACKED_FIELDS = [
     "patient_email",
     "patient_phone",
     "date_of_birth",
-    "service_id",
     "referring_partner_id",
     "scheduled_at",
     "notes",
@@ -67,7 +66,7 @@ def _appointment_snapshot(appointment):
         "correo": appointment.patient_email,
         "telefono": appointment.patient_phone,
         "nacimiento": _fmt(appointment.date_of_birth),
-        "servicio": appointment.service.name if appointment.service_id else None,
+        "servicio": appointment.service_names or None,
         "clinica_referente": (
             appointment.referring_partner.name if appointment.referring_partner_id else None
         ),
@@ -97,7 +96,7 @@ class AppointmentViewSet(viewsets.ModelViewSet):
             return Appointment.objects.none()
         qs = Appointment.objects.select_related(
             "service", "report", "referring_partner"
-        ).order_by("scheduled_at")
+        ).prefetch_related("services").order_by("scheduled_at")
         date_param = self.request.query_params.get("date")
         if date_param == "today":
             qs = qs.filter(scheduled_at__date=localdate())
@@ -155,7 +154,7 @@ class AppointmentViewSet(viewsets.ModelViewSet):
             object_id=appointment.id,
             description=(
                 f"Creó la cita #{appointment.id} — {appointment.patient_name}"
-                f" ({appointment.service.name})"
+                f" ({appointment.service_names})"
             ),
             details={"cita": _appointment_snapshot(appointment)},
         )
@@ -164,15 +163,19 @@ class AppointmentViewSet(viewsets.ModelViewSet):
         partial = kwargs.pop("partial", False)
         instance = self.get_object()
         old_values = {f: getattr(instance, f) for f in _APPOINTMENT_TRACKED_FIELDS}
+        old_values["servicios"] = instance.service_names
 
         serializer = self.get_serializer(instance, data=request.data, partial=partial)
         serializer.is_valid(raise_exception=True)
         self.perform_update(serializer)
         instance.refresh_from_db()
+        # Drop the stale prefetched `services` so the diff and response
+        # reflect the newly saved selection.
+        instance._prefetched_objects_cache = {}
 
         changes = {}
         for field, old in old_values.items():
-            new = getattr(instance, field)
+            new = instance.service_names if field == "servicios" else getattr(instance, field)
             if new != old:
                 changes[field] = {"antes": _fmt(old), "despues": _fmt(new)}
 
@@ -353,7 +356,7 @@ class PatientsListView(APIView):
                 {"detail": "Falta el parámetro email o nombre del paciente."}, status=400
             )
 
-        appointments = list(qs.select_related("service", "referring_partner"))
+        appointments = list(qs.select_related("service", "referring_partner").prefetch_related("services"))
         if not appointments:
             return Response({"detail": "Paciente no encontrado."}, status=404)
 
@@ -390,6 +393,7 @@ class DashboardSummaryView(APIView):
         today_appts = (
             Appointment.objects.filter(scheduled_at__date=today)
             .select_related("service")
+            .prefetch_related("services")
             .order_by("scheduled_at")
         )
         total_today = today_appts.count()
@@ -469,7 +473,7 @@ class DashboardSummaryView(APIView):
                 return None
             return {
                 "patient_name": appt.patient_name,
-                "service_name": appt.service.name,
+                "service_name": appt.service_names,
                 "room": appt.room,
                 "time": timezone.localtime(appt.scheduled_at).strftime("%I:%M %p"),
             }
@@ -479,7 +483,7 @@ class DashboardSummaryView(APIView):
                 "id": a.id,
                 "time": timezone.localtime(a.scheduled_at).strftime("%H:%M"),
                 "patient_name": a.patient_name,
-                "service_name": a.service.name,
+                "service_name": a.service_names,
                 "room": a.room,
                 "status": a.status,
             }
@@ -547,7 +551,7 @@ def _finalize_report_file(rf, notify_patient, request):
                 appointment=appointment,
                 message=(
                     f"Resultados de {appointment.patient_name} — "
-                    f"{appointment.service.name} disponibles"
+                    f"{appointment.service_names} disponibles"
                 ),
             )
         try:

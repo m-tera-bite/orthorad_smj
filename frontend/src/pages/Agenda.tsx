@@ -25,7 +25,13 @@ const STEPS = [
 export default function Agenda() {
   const [step, setStep] = useState<Step>(1);
   const [services, setServices] = useState<Service[]>([]);
-  const [selectedService, setSelectedService] = useState<Service | null>(null);
+  const [selectedServices, setSelectedServices] = useState<Service[]>([]);
+  const isSelected = (s: Service) => selectedServices.some((x) => x.id === s.id);
+  const toggleService = (s: Service) =>
+    setSelectedServices((prev) =>
+      prev.some((x) => x.id === s.id) ? prev.filter((x) => x.id !== s.id) : [...prev, s]
+    );
+  const totalMinutes = selectedServices.reduce((sum, s) => sum + s.duration_minutes, 0);
   const [selectedDate, setSelectedDate] = useState("");
   const [selectedTime, setSelectedTime] = useState("");
   const [form, setForm] = useState({ name: "", email: "", phone: "", notes: "" });
@@ -37,14 +43,14 @@ export default function Agenda() {
   }, []);
 
   async function handleSubmit() {
-    if (!selectedService) return;
+    if (selectedServices.length === 0) return;
     setSubmitting(true);
     try {
       await api.post("/appointments/", {
         patient_name: form.name,
         patient_email: form.email,
         patient_phone: form.phone,
-        service: selectedService.id,
+        services: selectedServices.map((s) => s.id),
         scheduled_at: `${selectedDate}T${selectedTime}`,
         notes: form.notes,
       });
@@ -157,7 +163,7 @@ export default function Agenda() {
                 Selecciona el estudio
               </h3>
               <p className="text-text text-sm mb-4 font-quicksand">
-                Elige el tipo de radiografía que necesitas.
+                Elige los estudios que necesitas. Puedes seleccionar varios.
               </p>
               <div className="overflow-y-auto max-h-[50vh] md:max-h-[460px] pr-1 -mr-1">
                 {(() => {
@@ -177,16 +183,22 @@ export default function Agenda() {
                         {items.map((s) => (
                           <li key={s.id}>
                             <button
-                              onClick={() => setSelectedService(s)}
+                              role="checkbox"
+                              aria-checked={isSelected(s)}
+                              onClick={() => toggleService(s)}
                               className={`w-full flex items-center gap-4 border rounded-xl px-4 py-3 text-left transition-colors ${
-                                selectedService?.id === s.id
+                                isSelected(s)
                                   ? "border-secondary bg-secondary/5"
                                   : "border-divider hover:border-secondary"
                               }`}
                             >
-                              <span className={`w-2 h-2 rounded-full flex-shrink-0 ${
-                                selectedService?.id === s.id ? "bg-secondary" : "bg-divider"
-                              }`} />
+                              <span className={`w-4 h-4 rounded border flex items-center justify-center flex-shrink-0 text-[10px] leading-none ${
+                                isSelected(s)
+                                  ? "bg-secondary border-secondary text-white"
+                                  : "border-divider bg-white"
+                              }`}>
+                                {isSelected(s) ? "✓" : ""}
+                              </span>
                               <span className="flex-1 font-montserrat font-medium text-primary text-sm">
                                 {s.name}
                               </span>
@@ -202,9 +214,14 @@ export default function Agenda() {
                 })()}
               </div>
 
-              <div className="mt-6 flex justify-end">
+              <div className="mt-6 flex items-center justify-between gap-4">
+                <p className="text-xs text-text font-quicksand">
+                  {selectedServices.length === 0
+                    ? "Ningún estudio seleccionado"
+                    : `${selectedServices.length} ${selectedServices.length === 1 ? "estudio" : "estudios"} · ${totalMinutes} min aprox.`}
+                </p>
                 <button
-                  disabled={!selectedService}
+                  disabled={selectedServices.length === 0}
                   onClick={() => setStep(2)}
                   className="flex items-center gap-2 bg-secondary text-white px-6 py-2.5 rounded-lg font-quicksand font-medium text-sm hover:bg-primary transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
                 >

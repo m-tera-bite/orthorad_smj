@@ -10,10 +10,27 @@ class ServiceAdmin(admin.ModelAdmin):
 
 @admin.register(Appointment)
 class AppointmentAdmin(admin.ModelAdmin):
-    list_display = ["patient_name", "service", "scheduled_at", "room", "status", "created_at"]
-    list_filter = ["status", "service"]
+    list_display = ["patient_name", "servicios", "scheduled_at", "room", "status", "created_at"]
+    list_filter = ["status", "services"]
+    filter_horizontal = ["services"]
+    exclude = ["service"]
     search_fields = ["patient_name", "patient_email", "patient_phone"]
     date_hierarchy = "scheduled_at"
+
+    def get_queryset(self, request):
+        return super().get_queryset(request).select_related("service").prefetch_related("services")
+
+    def save_related(self, request, form, formset, change):
+        super().save_related(request, form, formset, change)
+        # Keep the legacy single-service column in step (rollback safety).
+        first = form.instance.services.order_by("id").first()
+        if first and form.instance.service_id != first.id:
+            form.instance.service = first
+            form.instance.save(update_fields=["service"])
+
+    @admin.display(description="Servicios")
+    def servicios(self, obj):
+        return obj.service_names
 
 
 @admin.register(Report)

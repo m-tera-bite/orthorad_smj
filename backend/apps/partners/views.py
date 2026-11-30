@@ -372,7 +372,7 @@ class PartnerAppointmentsView(APIView):
         qs = (
             Appointment.objects.filter(referring_partner=partner)
             .select_related("service", "report")
-            .prefetch_related("report__files")
+            .prefetch_related("services", "report__files")
             .order_by("-scheduled_at")
         )
         patient_email = request.query_params.get("patient_email")

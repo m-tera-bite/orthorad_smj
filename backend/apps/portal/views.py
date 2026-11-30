@@ -87,7 +87,7 @@ class PortalReportLookupView(APIView):
         return Response(
             {
                 "patient_name": appointment.patient_name,
-                "service_name": appointment.service.name,
+                "service_name": appointment.service_names,
                 "scheduled_at": appointment.scheduled_at,
                 "uploaded_at": report.uploaded_at,
                 "files": ReportFileSerializer(

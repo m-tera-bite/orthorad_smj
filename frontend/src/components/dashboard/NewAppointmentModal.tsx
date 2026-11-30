@@ -27,6 +27,7 @@ export interface EditableAppointment {
   patient_phone: string;
   date_of_birth: string | null;
   service: number | null;
+  services?: number[];
   referring_partner: number | null;
   scheduled_at: string;
   room: string;
@@ -72,7 +73,6 @@ export default function NewAppointmentModal({ onClose, onSaved, defaultEmail = "
           patient_email: appointment.patient_email,
           patient_phone: appointment.patient_phone,
           date_of_birth: appointment.date_of_birth ?? "",
-          service: appointment.service ? String(appointment.service) : "",
           referring_partner: appointment.referring_partner ? String(appointment.referring_partner) : "",
           scheduled_at: toDatetimeLocal(appointment.scheduled_at),
           room: appointment.room,
@@ -83,12 +83,19 @@ export default function NewAppointmentModal({ onClose, onSaved, defaultEmail = "
           patient_email: defaultEmail,
           patient_phone: "",
           date_of_birth: "",
-          service: "",
           referring_partner: "",
           scheduled_at: nowDatetimeLocal(),
           room: "1",
           notes: "",
         }
+  );
+  // Ids of the selected services, in the order they were picked.
+  const [selectedIds, setSelectedIds] = useState<number[]>(() =>
+    appointment?.services?.length
+      ? appointment.services
+      : appointment?.service
+        ? [appointment.service]
+        : []
   );
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -165,10 +172,14 @@ export default function NewAppointmentModal({ onClose, onSaved, defaultEmail = "
     setForm((prev) => ({ ...prev, [field]: value }));
   }
 
+  function toggleService(id: number) {
+    setSelectedIds((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
+  }
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (!form.service || !form.scheduled_at) {
-      setError("El servicio y la fecha son obligatorios.");
+    if (selectedIds.length === 0 || !form.scheduled_at) {
+      setError("Selecciona al menos un servicio y la fecha.");
       return;
     }
     setLoading(true);
@@ -176,7 +187,7 @@ export default function NewAppointmentModal({ onClose, onSaved, defaultEmail = "
     const payload = {
       ...form,
       date_of_birth: form.date_of_birth || null,
-      service: Number(form.service),
+      services: selectedIds,
       referring_partner: form.referring_partner ? Number(form.referring_partner) : null,
     };
     try {
@@ -205,7 +216,10 @@ export default function NewAppointmentModal({ onClose, onSaved, defaultEmail = "
     return acc;
   }, {} as Record<string, Service[]>);
 
-  const selectedService = services.find((s) => s.id === Number(form.service));
+  const selectedServices = selectedIds
+    .map((id) => services.find((s) => s.id === id))
+    .filter((s): s is Service => Boolean(s));
+  const totalMinutes = selectedServices.reduce((sum, s) => sum + s.duration_minutes, 0);
 
   return (
     <div
@@ -310,15 +324,36 @@ export default function NewAppointmentModal({ onClose, onSaved, defaultEmail = "
             {/* Service selector — full width, scrollable card list */}
             <div className="col-span-2">
               <div className="flex items-center justify-between mb-1">
-                <label className={labelClass.replace("mb-1", "")}>Servicio *</label>
-                {selectedService && (
-                  <span className="text-xs font-quicksand text-secondary font-medium truncate max-w-[220px]">
-                    {selectedService.name}
+                <label className={labelClass.replace("mb-1", "")}>
+                  Servicios * <span className="font-normal text-text/50 text-xs">(puedes elegir varios)</span>
+                </label>
+                {selectedServices.length > 0 && (
+                  <span className="text-xs font-quicksand text-secondary font-medium flex-shrink-0">
+                    {selectedServices.length === 1
+                      ? "1 servicio"
+                      : `${selectedServices.length} servicios`}{" "}
+                    · {totalMinutes} min
                   </span>
                 )}
               </div>
+              {selectedServices.length > 0 && (
+                <div className="flex flex-wrap gap-1.5 mb-2">
+                  {selectedServices.map((s) => (
+                    <button
+                      type="button"
+                      key={s.id}
+                      onClick={() => toggleService(s.id)}
+                      title="Quitar"
+                      className="inline-flex items-center gap-1 rounded-full bg-secondary/10 text-primary text-xs font-montserrat font-medium pl-2.5 pr-2 py-1 hover:bg-secondary/20 transition-colors"
+                    >
+                      {s.name}
+                      <span aria-hidden className="text-text/50">×</span>
+                    </button>
+                  ))}
+                </div>
+              )}
               <div className={`border rounded-[10px] overflow-hidden transition-colors ${
-                form.service ? "border-secondary" : "border-divider"
+                selectedIds.length ? "border-secondary" : "border-divider"
               }`}>
                 <div className="overflow-y-auto max-h-[210px]">
                   {services.length === 0 ? (
@@ -336,16 +371,22 @@ export default function NewAppointmentModal({ onClose, onSaved, defaultEmail = "
                             <button
                               type="button"
                               key={s.id}
-                              onClick={() => set("service", String(s.id))}
+                              role="checkbox"
+                              aria-checked={selectedIds.includes(s.id)}
+                              onClick={() => toggleService(s.id)}
                               className={`w-full flex items-center gap-3 rounded-lg px-3 py-2 text-left transition-colors ${
-                                form.service === String(s.id)
+                                selectedIds.includes(s.id)
                                   ? "bg-secondary/10 text-primary"
                                   : "hover:bg-background text-text"
                               }`}
                             >
-                              <span className={`w-1.5 h-1.5 rounded-full flex-shrink-0 ${
-                                form.service === String(s.id) ? "bg-secondary" : "bg-divider"
-                              }`} />
+                              <span className={`w-4 h-4 rounded border flex items-center justify-center flex-shrink-0 text-[10px] leading-none ${
+                                selectedIds.includes(s.id)
+                                  ? "bg-secondary border-secondary text-white"
+                                  : "border-divider bg-white"
+                              }`}>
+                                {selectedIds.includes(s.id) ? "✓" : ""}
+                              </span>
                               <span className="flex-1 font-montserrat font-medium text-sm">{s.name}</span>
                               <span className="text-[11px] text-text/50 font-quicksand flex-shrink-0">
                                 {s.duration_minutes} min

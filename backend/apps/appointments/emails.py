@@ -56,7 +56,7 @@ def send_result_ready_emails(report, notify_patient=False):
     """
     appointment = report.appointment
     partner = appointment.referring_partner
-    study_type = appointment.service.name
+    study_type = appointment.service_names
 
     logger.info(
         "Preparando correos de resultados para la cita #%s (clínica=%s, notify_patient=%s, "

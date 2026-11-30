@@ -76,7 +76,18 @@ class ReportSerializer(serializers.ModelSerializer):
 
 
 class AppointmentSerializer(serializers.ModelSerializer):
-    service_name = serializers.CharField(source="service.name", read_only=True)
+    services = serializers.PrimaryKeyRelatedField(
+        many=True, queryset=Service.objects.all(), required=False
+    )
+    # Legacy single-service input, still accepted so an old cached booking
+    # page keeps working; new clients send `services`. Output is the first
+    # service (same as before for single-service appointments).
+    service = serializers.PrimaryKeyRelatedField(
+        queryset=Service.objects.all(), required=False, allow_null=True
+    )
+    # Comma-joined names of all services — every list/detail screen reads
+    # this one string, so they show multi-service appointments unchanged.
+    service_name = serializers.CharField(source="service_names", read_only=True)
     referring_partner_name = serializers.CharField(
         source="referring_partner.name", read_only=True, default=None
     )
@@ -113,6 +124,53 @@ class AppointmentSerializer(serializers.ModelSerializer):
             )
         return value
 
+    def validate(self, attrs):
+        services = attrs.pop("services", None)
+        legacy = attrs.pop("service", None)
+        # Form-encoded requests read a missing `services` as [] rather than
+        # absent, so fall back to the legacy field whenever the list is empty.
+        if not services and legacy is not None:
+            services = [legacy]
+        if services is not None:
+            # Drop duplicates (the first one also fills the legacy column).
+            services = list(dict.fromkeys(services))
+            if not services:
+                raise serializers.ValidationError(
+                    {"services": "Selecciona al menos un servicio."}
+                )
+            attrs["services"] = services
+        elif self.instance is None:
+            raise serializers.ValidationError(
+                {"services": "Selecciona al menos un servicio."}
+            )
+        return attrs
+
+    def _save_services(self, appointment, services):
+        if services is not None:
+            appointment.services.set(services)
+
+    def create(self, validated_data):
+        services = validated_data.pop("services")
+        validated_data["service"] = services[0]
+        appointment = super().create(validated_data)
+        self._save_services(appointment, services)
+        return appointment
+
+    def update(self, instance, validated_data):
+        services = validated_data.pop("services", None)
+        if services is not None:
+            validated_data["service"] = services[0]
+        appointment = super().update(instance, validated_data)
+        self._save_services(appointment, services)
+        return appointment
+
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        service_list = instance.service_list
+        data["services"] = [s.id for s in service_list]
+        data["service"] = service_list[0].id if service_list else None
+        return data
+
     def validate_referring_partner(self, value):
         """Only clinic staff may attach a referring partner (public booking
         must not be able to tag appointments onto a partner clinic)."""
@@ -135,6 +193,7 @@ class AppointmentSerializer(serializers.ModelSerializer):
             "patient_email",
             "patient_phone",
             "date_of_birth",
+            "services",
             "service",
             "service_name",
             "referring_partner",

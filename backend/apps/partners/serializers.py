@@ -36,7 +36,7 @@ class PartnerSerializer(serializers.ModelSerializer):
 class PartnerAppointmentSerializer(serializers.ModelSerializer):
     """Read-only view of an appointment for the referring partner clinic."""
 
-    service_name = serializers.CharField(source="service.name", read_only=True)
+    service_name = serializers.CharField(source="service_names", read_only=True)
     report = serializers.SerializerMethodField()
 
     def get_report(self, obj):

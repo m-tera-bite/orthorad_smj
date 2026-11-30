@@ -12,7 +12,8 @@ interface Appointment {
   patient_email: string;
   patient_phone: string;
   date_of_birth: string | null;
-  service: number;
+  service: number | null;
+  services: number[];
   service_name: string;
   referring_partner: number | null;
   referring_partner_name: string | null;
