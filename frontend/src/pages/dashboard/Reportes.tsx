@@ -6,6 +6,7 @@ import UploadResultsButton from "../../components/dashboard/UploadResultsButton"
 import { fuzzyFilter } from "../../lib/fuzzySearch";
 import { ServiceLines, appointmentBand, appointmentRowClass } from "../../components/ui/AppointmentRows";
 import { ReportFileList } from "../../components/ui/ReportFileList";
+import ShareActions from "../../components/shares/ShareActions";
 
 interface ReportData {
   id: number;
@@ -272,7 +273,7 @@ export default function Reportes() {
               <table className="w-full text-sm font-quicksand">
                 <thead>
                   <tr style={{ backgroundColor: "#f5ede3" }}>
-                    {["Paciente", "Servicio", "Fecha", "Notas", "Estado", "Archivos", "Acción"].map((h) => (
+                    {["Paciente", "Servicio", "Fecha", "Notas", "Estado", "Archivos", "Acción", "Compartir"].map((h) => (
                       <th key={h} className="text-left text-primary font-montserrat font-bold text-[12px] px-5 py-3">
                         {h}
                       </th>
@@ -325,6 +326,9 @@ export default function Reportes() {
                           >
                             {uploaded ? "Gestionar" : "Subir"}
                           </button>
+                        </td>
+                        <td className="px-5 py-3">
+                          <ShareActions reportId={a.report?.id} patientName={a.patient_name} files={files} />
                         </td>
                       </tr>
                     );

@@ -4,6 +4,7 @@ import api from "../../api/client";
 import { fuzzyFilter } from "../../lib/fuzzySearch";
 import { ServiceLines, appointmentBand, appointmentRowClass } from "../../components/ui/AppointmentRows";
 import { ReportFileList, type ListedFile } from "../../components/ui/ReportFileList";
+import ShareActions from "../../components/shares/ShareActions";
 
 type ReportFile = ListedFile & { uploaded_at: string };
 
@@ -157,7 +158,7 @@ export default function Resultados() {
               <table className="w-full text-sm font-quicksand">
                 <thead>
                   <tr style={{ backgroundColor: "#f5ede3" }}>
-                    {["Paciente", "Servicio", "Fecha", "Estado", "Archivos"].map((h) => (
+                    {["Paciente", "Servicio", "Fecha", "Estado", "Archivos", "Compartir"].map((h) => (
                       <th key={h} className="text-left text-primary font-montserrat font-bold text-[12px] px-5 py-3">
                         {h}
                       </th>
@@ -191,6 +192,9 @@ export default function Resultados() {
                         </td>
                         <td className="px-5 py-3">
                           <ReportFileList files={files} />
+                        </td>
+                        <td className="px-5 py-3">
+                          <ShareActions reportId={a.report?.id} patientName={a.patient_name} files={files} />
                         </td>
                       </tr>
                     );

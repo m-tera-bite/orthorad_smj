@@ -18,6 +18,8 @@ class AuditLog(models.Model):
         DELETE = "delete", "Eliminación"
         UPLOAD = "upload", "Carga de archivo"
         EMAIL = "email", "Correo"
+        SHARE = "share", "Compartido"
+        DOWNLOAD = "download", "Descarga"
 
     class Role(models.TextChoices):
         STAFF = "staff", "Personal"

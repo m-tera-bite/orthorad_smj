@@ -49,6 +49,7 @@ INSTALLED_APPS = [
     "apps.portal",
     "apps.partners",
     "apps.audit",
+    "apps.shares",
 ]
 
 MIDDLEWARE = [
@@ -138,5 +139,8 @@ REST_FRAMEWORK = {
         # Public guest results lookup (DOB + access code) — scoped to just
         # that view, not a global throttle.
         "portal_lookup": "10/hour",
+        # Public shared-report endpoints (code request / verification).
+        "share_code": "10/hour",
+        "share_verify": "30/hour",
     },
 }

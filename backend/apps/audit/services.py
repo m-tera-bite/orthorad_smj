@@ -28,14 +28,20 @@ def _actor_role(user):
     return AuditLog.Role.PATIENT
 
 
-def log_action(request, action, object_type="", object_id="", description="", details=None):
-    """Insert one audit row. Safe to call from any view."""
+def log_action(
+    request, action, object_type="", object_id="", description="", details=None, actor_email=None
+):
+    """Insert one audit row. Safe to call from any view.
+
+    `actor_email` names an unauthenticated actor we still know by email
+    (e.g. the outside recipient of a shared report); ignored for logged-in
+    users, whose own email is always used."""
     try:
         user = getattr(request, "user", None)
         authenticated = bool(user and getattr(user, "is_authenticated", False))
         return AuditLog.objects.create(
             actor=user if authenticated else None,
-            actor_email=(user.email or user.username) if authenticated else "",
+            actor_email=(user.email or user.username) if authenticated else (actor_email or ""),
             actor_role=_actor_role(user),
             action=action,
             object_type=object_type,

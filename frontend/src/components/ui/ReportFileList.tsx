@@ -23,7 +23,7 @@ function splitName(name: string): [string, string] {
   return dot > 0 ? [name.slice(0, dot), name.slice(dot)] : [name, ""];
 }
 
-function isViewable(name: string) {
+export function isViewable(name: string) {
   return VIEWABLE_EXT.includes(splitName(name)[1].slice(1).toLowerCase());
 }
 

@@ -35,6 +35,8 @@ const ACTION_OPTIONS: Option[] = [
   { value: "delete", label: "Eliminaciones" },
   { value: "upload", label: "Cargas de archivos" },
   { value: "email", label: "Correos enviados" },
+  { value: "share", label: "Compartidos" },
+  { value: "download", label: "Descargas" },
   { value: "view", label: "Consultas" },
 ];
 
@@ -46,6 +48,7 @@ const OBJECT_OPTIONS: Option[] = [
   { value: "report_file", label: "Archivos de resultados" },
   { value: "report_email", label: "Correos de resultados" },
   { value: "report_lookup", label: "Búsquedas del portal de pacientes" },
+  { value: "report_share", label: "Reportes compartidos" },
   { value: "partner_portal", label: "Portal de socios" },
   { value: "dashboard", label: "Dashboard" },
 ];
@@ -63,6 +66,8 @@ const ACTION_BG: Record<string, string> = {
   update: "bg-secondary",
   upload: "bg-primary",
   email: "bg-[#4f8a7b]",
+  share: "bg-[#3f6e7a]",
+  download: "bg-primary",
   view: "bg-alternative",
 };
 
@@ -74,6 +79,7 @@ const OBJECT_LABELS: Record<string, string> = {
   report_file: "Archivo de resultados",
   report_email: "Correo de resultados",
   report_lookup: "Búsqueda del portal de pacientes",
+  report_share: "Reporte compartido",
   partner_portal: "Portal de socios",
   dashboard: "Dashboard",
 };

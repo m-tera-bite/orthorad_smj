@@ -22,6 +22,7 @@ import Socios from "./pages/dashboard/Socios";
 import Historial from "./pages/dashboard/Historial";
 import SociosPacientes from "./pages/socios/Pacientes";
 import SociosResultados from "./pages/socios/Resultados";
+import Compartido from "./pages/Compartido";
 
 export default function App() {
   return (
@@ -35,6 +36,7 @@ export default function App() {
           <Route path="/agenda" element={<Agenda />} />
           <Route path="/login" element={<Login />} />
           <Route path="/portal-cliente" element={<PortalCliente />} />
+          <Route path="/compartido/:token" element={<Compartido />} />
           <Route path="/portal-socios" element={<PortalSocios />} />
           <Route path="/recuperar-contrasena" element={<RecuperarContrasena />} />
           <Route path="/restablecer-contrasena" element={<RestablecerContrasena />} />

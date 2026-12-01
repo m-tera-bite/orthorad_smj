@@ -1,0 +1,20 @@
+{% extends "emails/result_ready_base.html" %}
+
+{% block title %}Tu código de acceso — OrthoRad{% endblock %}
+
+{% block body %}
+<p style="margin:0 0 16px; color:#5C3317; font-family:Arial, Helvetica, sans-serif; font-size:18px; font-weight:bold;">
+  Tu código de acceso
+</p>
+<p style="margin:0 0 16px;">
+  Ingresa este código en la página de OrthoRad para ver los archivos que te compartieron:
+</p>
+<p style="margin:0 0 16px; text-align:center; font-family:'Courier New', monospace; font-size:32px; font-weight:bold; letter-spacing:8px; color:#5C3317;">
+  {{ code }}
+</p>
+<p style="margin:0; font-size:13px; color:#7A7A7A;">
+  El código vence en {{ minutes }} minutos. Si no solicitaste este código, puedes ignorar este correo.
+</p>
+{% endblock %}
+
+{% block cta %}{% endblock %}
