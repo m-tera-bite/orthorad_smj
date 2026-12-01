@@ -16,7 +16,11 @@
 <p style="margin:0 0 12px;">
   Por seguridad, al abrir el enlace te enviaremos un código de verificación a este mismo correo.
 </p>
-<p style="margin:0; font-size:13px; color:#7A7A7A;">
+<p style="margin:0 0 12px; font-size:13px; color:#7A7A7A;">
   El enlace es personal y vence el <strong>{{ expires_at|date:"j \d\e F \d\e Y" }}</strong>.
+</p>
+<p style="margin:0; font-size:12px; color:#7A7A7A; word-break:break-all;">
+  Si el botón no funciona, copia y pega este enlace en tu navegador:<br>
+  <a href="{{ login_url }}" style="color:#3F6E7A;">{{ login_url }}</a>
 </p>
 {% endblock %}
