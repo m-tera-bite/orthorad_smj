@@ -662,7 +662,7 @@ class ReportUploadInitView(APIView):
 
         if settings.GS_BUCKET_NAME:
             safe_name = get_valid_filename(filename)
-            blob_path = f"reports/{appointment.id}/{rf.pk}_{safe_name}"
+            blob_path = f"{settings.STORAGE_PREFIX}reports/{appointment.id}/{rf.pk}_{safe_name}"
             rf.file.name = blob_path
             rf.save(update_fields=["file"])
 

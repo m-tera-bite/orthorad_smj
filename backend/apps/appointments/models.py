@@ -1,5 +1,6 @@
 import secrets
 
+from django.conf import settings
 from django.db import models
 from django.utils import timezone
 
@@ -7,7 +8,7 @@ from apps.core.models import SoftDeleteModel
 
 
 def _report_file_path(instance, filename):
-    return f"reports/{instance.report.appointment_id}/{filename}"
+    return f"{settings.STORAGE_PREFIX}reports/{instance.report.appointment_id}/{filename}"
 
 
 def generate_report_access_code():

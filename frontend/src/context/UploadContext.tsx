@@ -11,6 +11,18 @@ export interface ReportFile {
   status: "pending" | "stored" | "failed";
 }
 
+// Human-readable reason for a failed upload, shown next to "Error".
+function describeUploadError(err: unknown): string {
+  if (axios.isAxiosError(err)) {
+    const detail = (err.response?.data as { detail?: string } | undefined)?.detail;
+    if (detail) return detail;
+    if (err.response) return `El servidor respondió con un error (HTTP ${err.response.status}).`;
+    return "Sin conexión con el servidor.";
+  }
+  if (err instanceof Error && err.message) return err.message;
+  return "No se pudo subir.";
+}
+
 export type PendingStatus = "pending" | "uploading" | "done" | "error" | "canceled";
 
 export interface PendingUpload {
@@ -214,11 +226,24 @@ export function UploadProvider({ children }: { children: ReactNode }) {
       // goes straight to storage.googleapis.com, a different origin, and
       // must not carry the app's baseURL prefix or its bearer-token
       // Authorization header.
-      await axios.put(initData.upload_url, pending.file, {
-        headers: initData.headers,
-        onUploadProgress,
-        signal,
-      });
+      try {
+        await axios.put(initData.upload_url, pending.file, {
+          headers: initData.headers,
+          onUploadProgress,
+          signal,
+        });
+      } catch (err) {
+        if (axios.isCancel(err)) throw err;
+        // No response at all = the browser blocked it, almost always the
+        // bucket's CORS config not allowing this site's origin.
+        const status = axios.isAxiosError(err) ? err.response?.status : undefined;
+        console.error("Direct upload to storage failed", err);
+        throw new Error(
+          status
+            ? `El almacenamiento rechazó el archivo (HTTP ${status}).`
+            : "El navegador bloqueó la subida al almacenamiento (revisar CORS del bucket)."
+        );
+      }
       const { data } = await api.post(
         `/appointments/${appointmentId}/report/upload/${initData.report_file_id}/finalize/`,
         { notify_patient: notifyPatient },
@@ -280,7 +305,7 @@ export function UploadProvider({ children }: { children: ReactNode }) {
           updateFile(appointmentId, i, { status: "canceled" });
         } else {
           anyFailed = true;
-          updateFile(appointmentId, i, { status: "error", error: "No se pudo subir." });
+          updateFile(appointmentId, i, { status: "error", error: describeUploadError(err) });
         }
       }
       i++;

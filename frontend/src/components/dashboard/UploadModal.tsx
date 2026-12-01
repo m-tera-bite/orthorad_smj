@@ -387,8 +387,11 @@ export default function UploadModal({ appointments, onClose, onUploaded, onFileD
                         </svg>
                       )}
                       {p.status === "error" && (
-                        <span className="text-red-500 font-quicksand text-xs flex-shrink-0">
-                          Error
+                        <span
+                          className="text-red-500 font-quicksand text-xs min-w-0 max-w-[220px] truncate"
+                          title={p.error}
+                        >
+                          Error{p.error ? `: ${p.error}` : ""}
                         </span>
                       )}
                       {p.status === "canceled" && (

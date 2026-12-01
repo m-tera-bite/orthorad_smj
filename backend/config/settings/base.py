@@ -24,6 +24,12 @@ def apply_db_schema(db_config):
     return db_config
 
 
+# Folder prefix for uploaded files, so a non-production schema never writes
+# into (or collides with) production's paths in a shared bucket — staging
+# ids overlap with production ids. Empty in production: paths unchanged.
+STORAGE_PREFIX = f"{DB_SCHEMA}/" if DB_SCHEMA else ""
+
+
 SECRET_KEY = config("SECRET_KEY", default="change-me-in-production")
 
 INSTALLED_APPS = [
