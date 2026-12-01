@@ -6,6 +6,7 @@ export interface ReportFile {
   id: number;
   original_name: string;
   url: string | null;
+  download_url?: string | null;
   uploaded_at: string;
   status: "pending" | "stored" | "failed";
 }

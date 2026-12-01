@@ -5,6 +5,7 @@ import UploadModal, { AppointmentOption, ReportFile } from "../../components/das
 import UploadResultsButton from "../../components/dashboard/UploadResultsButton";
 import { fuzzyFilter } from "../../lib/fuzzySearch";
 import { ServiceLines, appointmentBand, appointmentRowClass } from "../../components/ui/AppointmentRows";
+import { ReportFileList } from "../../components/ui/ReportFileList";
 
 interface ReportData {
   id: number;
@@ -307,26 +308,7 @@ export default function Reportes() {
                           </span>
                         </td>
                         <td className="px-5 py-3">
-                          {files.length === 0 ? (
-                            <span className="text-text/40">—</span>
-                          ) : files.length === 1 && files[0].url ? (
-                            <a
-                              href={files[0].url}
-                              target="_blank"
-                              rel="noreferrer"
-                              className="text-[#3f6e7a] underline font-quicksand text-sm"
-                            >
-                              Ver archivo
-                            </a>
-                          ) : files.length === 1 ? (
-                            <span className="text-secondary font-quicksand text-sm">
-                              {files[0].status === "failed" ? "Error al subir" : "Procesando…"}
-                            </span>
-                          ) : (
-                            <span className="text-[#3f6e7a] font-quicksand text-sm">
-                              {files.length} archivos
-                            </span>
-                          )}
+                          <ReportFileList files={files} />
                         </td>
                         <td className="px-5 py-3">
                           <button
