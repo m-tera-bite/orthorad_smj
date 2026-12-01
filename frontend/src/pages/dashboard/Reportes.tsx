@@ -22,6 +22,7 @@ interface AppointmentRow {
   service_name: string;
   service_list?: string[];
   scheduled_at: string;
+  notes: string;
   status: string;
   referring_partner: number | null;
   referring_partner_name: string | null;
@@ -271,7 +272,7 @@ export default function Reportes() {
               <table className="w-full text-sm font-quicksand">
                 <thead>
                   <tr style={{ backgroundColor: "#f5ede3" }}>
-                    {["Paciente", "Servicio", "Fecha", "Estado", "Archivos", "Acción"].map((h) => (
+                    {["Paciente", "Servicio", "Fecha", "Notas", "Estado", "Archivos", "Acción"].map((h) => (
                       <th key={h} className="text-left text-primary font-montserrat font-bold text-[12px] px-5 py-3">
                         {h}
                       </th>
@@ -298,6 +299,9 @@ export default function Reportes() {
                           <ServiceLines names={a.service_list} fallback={a.service_name} />
                         </td>
                         <td className="px-5 py-3 text-text whitespace-nowrap">{formatDateTime(a.scheduled_at)}</td>
+                        <td className="px-5 py-3 text-text min-w-[140px] max-w-[240px] whitespace-pre-line break-words leading-snug">
+                          {a.notes?.trim() ? a.notes : <span className="text-text/40">—</span>}
+                        </td>
                         <td className="px-5 py-3">
                           <span
                             className={`inline-flex items-center justify-center rounded-[10px] text-white font-montserrat font-bold text-[11px] px-3 py-1 ${
