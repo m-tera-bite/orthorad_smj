@@ -76,6 +76,7 @@ class ShareTests(APITestCase):
         self.assertTrue(res.data["email_sent"])
         self.assertEqual(res.data["recipient_email"], "externo@mail.com")
         self.assertEqual(res.data["shared_by"], "OrthoRad")
+        self.assertEqual(res.data["shared_by_role"], "staff")
         self.assertEqual(mail.outbox[-1].to, ["externo@mail.com"])
         self.assertIn("/compartido/", mail.outbox[-1].alternatives[0][0])
         share = ReportShare.objects.get()
@@ -89,6 +90,9 @@ class ShareTests(APITestCase):
     def test_partner_can_share_referred_report_only(self):
         self.assertEqual(self._share(self.user_a, [self.f1.id]).status_code, 201)
         self.assertEqual(ReportShare.objects.get().created_by_partner, self.partner_a)
+        self.client.force_authenticate(self.staff)
+        row = self.client.get(f"/api/shares/?report={self.report.id}").data[0]
+        self.assertEqual((row["shared_by_role"], row["shared_by"]), ("partner", "Clínica A"))
         self.assertEqual(self._share(self.user_b, [self.f1.id]).status_code, 403)
 
     def test_cannot_share_unfinished_or_foreign_files(self):

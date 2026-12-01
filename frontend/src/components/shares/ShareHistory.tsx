@@ -19,6 +19,7 @@ export interface Share {
   message: string;
   status: "active" | "expired" | "revoked";
   shared_by: string;
+  shared_by_role: "staff" | "partner";
   created_by_email: string;
   created_at: string;
   expires_at: string;
@@ -156,9 +157,22 @@ function ShareCard({
             {share.recipient_name ? `${share.recipient_name} · ` : ""}
             {share.recipient_email}
           </p>
-          <p className="text-xs text-text/60 mt-0.5">
-            Compartido por {share.shared_by}
-            {share.created_by_email ? ` (${share.created_by_email})` : ""} · {formatDateTime(share.created_at)}
+          <p className="text-xs text-text/70 mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-1">
+            <span>Compartido por</span>
+            <span
+              className={`rounded-full px-2 py-0.5 text-[10px] font-montserrat font-bold uppercase tracking-wide ${
+                share.shared_by_role === "partner"
+                  ? "bg-[#3f6e7a]/10 text-[#3f6e7a]"
+                  : "bg-secondary/15 text-primary"
+              }`}
+            >
+              {share.shared_by_role === "partner" ? "Clínica asociada" : "Personal OrthoRad"}
+            </span>
+            {share.shared_by_role === "partner" && (
+              <span className="font-semibold text-primary">{share.shared_by}</span>
+            )}
+            {share.created_by_email && <span className="break-all">{share.created_by_email}</span>}
+            <span className="text-text/50">· {formatDateTime(share.created_at)}</span>
           </p>
           <p className="text-xs text-text/60">
             {share.status === "revoked" && share.revoked_at

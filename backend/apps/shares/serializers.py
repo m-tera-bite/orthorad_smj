@@ -17,12 +17,17 @@ class ReportShareSerializer(serializers.ModelSerializer):
 
     status = serializers.CharField(read_only=True)
     shared_by = serializers.SerializerMethodField()
+    # "partner" when a partner clinic shared it, "staff" for OrthoRad staff.
+    shared_by_role = serializers.SerializerMethodField()
     files = serializers.SerializerMethodField()
     events = ShareEventSerializer(many=True, read_only=True)
     can_manage = serializers.SerializerMethodField()
 
     def get_shared_by(self, obj):
         return sharer_label(obj)
+
+    def get_shared_by_role(self, obj):
+        return "partner" if obj.created_by_partner_id else "staff"
 
     def get_files(self, obj):
         return [
@@ -45,6 +50,7 @@ class ReportShareSerializer(serializers.ModelSerializer):
             "message",
             "status",
             "shared_by",
+            "shared_by_role",
             "created_by_email",
             "created_at",
             "expires_at",
