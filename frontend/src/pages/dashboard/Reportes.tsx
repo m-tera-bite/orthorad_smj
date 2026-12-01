@@ -273,8 +273,8 @@ export default function Reportes() {
               <table className="w-full text-sm font-quicksand">
                 <thead>
                   <tr style={{ backgroundColor: "#f5ede3" }}>
-                    {["Paciente", "Servicio", "Fecha", "Notas", "Estado", "Archivos", "Acción", "Compartir"].map((h) => (
-                      <th key={h} className="text-left text-primary font-montserrat font-bold text-[12px] px-5 py-3">
+                    {["Paciente", "Servicio", "Fecha", "Notas", "Estado", "Archivos", "Acciones"].map((h) => (
+                      <th key={h} className="text-left text-primary font-montserrat font-bold text-[12px] px-4 py-3">
                         {h}
                       </th>
                     ))}
@@ -291,19 +291,24 @@ export default function Reportes() {
                         style={appointmentBand(i).row}
                       >
                         <td
-                          className="px-5 py-3 text-primary font-montserrat font-bold text-[14px] truncate max-w-[180px]"
+                          className="px-4 py-3 text-primary font-montserrat font-bold text-[14px] truncate max-w-[180px]"
                           style={appointmentBand(i).strip}
                         >
                           {a.patient_name}
                         </td>
-                        <td className="px-5 py-3 text-text min-w-[160px] max-w-[240px]">
+                        <td className="px-4 py-3 text-text min-w-[160px] max-w-[240px]">
                           <ServiceLines names={a.service_list} fallback={a.service_name} />
                         </td>
-                        <td className="px-5 py-3 text-text whitespace-nowrap">{formatDateTime(a.scheduled_at)}</td>
-                        <td className="px-5 py-3 text-text min-w-[140px] max-w-[240px] whitespace-pre-line break-words leading-snug">
+                        <td className="px-4 py-3 text-text whitespace-nowrap leading-snug">
+                          {/* Date and time on two lines to keep the table within a laptop screen */}
+                          {formatDateTime(a.scheduled_at).split(", ").map((part, i) => (
+                            <span key={i} className="block">{part}</span>
+                          ))}
+                        </td>
+                        <td className="px-4 py-3 text-text min-w-[128px] max-w-[220px] whitespace-pre-line break-words leading-snug">
                           {a.notes?.trim() ? a.notes : <span className="text-text/40">—</span>}
                         </td>
-                        <td className="px-5 py-3">
+                        <td className="px-4 py-3">
                           <span
                             className={`inline-flex items-center justify-center rounded-[10px] text-white font-montserrat font-bold text-[11px] px-3 py-1 ${
                               uploaded ? "bg-[#3f6e7a]" : "bg-secondary"
@@ -312,10 +317,11 @@ export default function Reportes() {
                             {uploaded ? "Subido" : "Pendiente"}
                           </span>
                         </td>
-                        <td className="px-5 py-3">
+                        <td className="px-4 py-3 max-w-[260px]">
                           <ReportFileList files={files} />
                         </td>
-                        <td className="px-5 py-3">
+                        <td className="px-4 py-3">
+                          <div className="flex items-center gap-1.5">
                           <button
                             onClick={() => openManage(a.id)}
                             className={`font-quicksand font-semibold text-[11px] rounded-[10px] px-3 py-1.5 transition-opacity hover:opacity-75 ${
@@ -326,9 +332,8 @@ export default function Reportes() {
                           >
                             {uploaded ? "Gestionar" : "Subir"}
                           </button>
-                        </td>
-                        <td className="px-5 py-3">
                           <ShareActions reportId={a.report?.id} patientName={a.patient_name} files={files} />
+                          </div>
                         </td>
                       </tr>
                     );

@@ -316,7 +316,11 @@ export default function Dashboard() {
                             </p>
                             <div className="text-secondary font-quicksand text-[13px]">
                               <ServiceLines names={appt.service_list} fallback={appt.service_name} />
-                              {appt.room ? <p className="text-text/60">{appt.room}</p> : null}
+                              {appt.room ? (
+                                <p className="text-text/60">
+                                  {/^\d+$/.test(appt.room) ? `Sala ${appt.room}` : appt.room}
+                                </p>
+                              ) : null}
                             </div>
                           </div>
                           <div
