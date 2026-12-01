@@ -30,8 +30,16 @@ Thumbs.db
 /png_refs
 /pdf_refs
 
-# GCS 
+# GCS — service-account keys (any key for the project, not just the current one)
 orthorad-smj-5df687af2e81.json
+orthorad-smj-*.json
+
+# Database backups (contain real patient data)
+*.dump
+orthorad_backups/
+
+# Uploads saved to local disk when no GCS bucket is configured
+backend/media/
 image.png
 OrthoRad.pdf
 
