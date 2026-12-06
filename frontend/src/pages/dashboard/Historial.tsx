@@ -339,7 +339,7 @@ export default function Historial() {
 
       {/* Body */}
       <main
-        className="flex-1 overflow-y-auto flex flex-col gap-5"
+        className="flex-1 overflow-y-auto flex flex-col gap-5 [&>*]:shrink-0"
         style={{ backgroundColor: "#fffcf7", padding: "24px 40px 40px" }}
       >
         {loading && !data ? (

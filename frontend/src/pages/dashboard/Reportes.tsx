@@ -192,7 +192,7 @@ export default function Reportes() {
 
       {/* Body */}
       <main
-        className="flex-1 overflow-y-auto flex flex-col gap-5"
+        className="flex-1 overflow-y-auto flex flex-col gap-5 [&>*]:shrink-0"
         style={{ backgroundColor: "#fffcf7", padding: "24px 40px 40px" }}
       >
         <div className="flex items-center gap-4 flex-wrap">
