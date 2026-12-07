@@ -300,19 +300,25 @@ details p:last-child { margin-bottom: 0; }
     <section class="chapter" id="pacientes">
       <div class="eyebrow">Capítulo 4</div>
       <h2>Pacientes</h2>
-      <p class="purpose">Cada persona que ha tenido una cita aparece aquí como una tarjeta con sus datos de contacto.</p>
+      <p class="purpose">Cada persona que ha tenido una cita aparece aquí como una tarjeta con sus datos de contacto, agrupada por el día de su cita más reciente.</p>
 
-      <figure class="shot" style="--w:1191;--h:520;--ox:249;--oy:0">
-        <img src="/static/guia/img/pacientes.png" alt="Lista de pacientes">
+      <figure class="shot" style="--w:1191;--h:900;--ox:249;--oy:0">
+        <img src="/static/guia/img/pacientes.png" alt="Pacientes agrupados por día de su última cita, con buscador, orden y filtro de servicios">
         <i class="pin" style="--x:289;--y:105">1</i>
-        <i class="pin" style="--x:292;--y:149">2</i>
-        <i class="pin" style="--x:322;--y:370">3</i>
-        <i class="pin" style="--x:548;--y:370">4</i>
-        <i class="pin" style="--x:596;--y:370">5</i>
+        <i class="pin" style="--x:820;--y:74">2</i>
+        <i class="pin" style="--x:990;--y:74">3</i>
+        <i class="pin" style="--x:568;--y:168">4</i>
+        <i class="pin" style="--x:289;--y:357">5</i>
+        <i class="pin" style="--x:305;--y:416">6</i>
+        <i class="pin" style="--x:545;--y:416">7</i>
+        <i class="pin" style="--x:593;--y:416">8</i>
       </figure>
       <ol class="legend">
         <li><strong>Buscador.</strong> Escribe un nombre o un correo para encontrar a un paciente.</li>
-        <li><strong>Tarjeta del paciente.</strong> Correo, teléfono, fecha de nacimiento, número de citas y la fecha de la última.</li>
+        <li><strong>Ordenar por</strong><span class="tag-new">Nuevo</span>. <strong>Cita más reciente</strong> (la opción inicial), <strong>Cita más antigua</strong>, <strong>Nombre (A–Z)</strong> o <strong>Nombre (Z–A)</strong>.</li>
+        <li><strong>Servicios</strong><span class="tag-new">Nuevo</span>. Marca uno o varios servicios para ver solo a los pacientes que los han pedido. Se combina con el buscador; «Quitar filtro de servicios» vuelve a mostrar a todos.</li>
+        <li><strong>Día</strong><span class="tag-new">Nuevo</span>. Separa a los pacientes según el día de su cita más reciente, con cuántos hay en ese día. Al ordenar por nombre, los separadores muestran la inicial (A, B, C…).</li>
+        <li><strong>Tarjeta del paciente.</strong> Correo, teléfono, fecha de nacimiento, los servicios que ha pedido, número de citas y la fecha de la última.</li>
         <li><strong>Ver Citas.</strong> Abre las citas de ese paciente. La lista empieza en «Hoy», así que pulsa <strong>Todas</strong> para ver su historial completo.</li>
         <li><strong>Lápiz.</strong> Edita el correo, el teléfono y la fecha de nacimiento.</li>
         <li><strong>Papelera.</strong> Elimina al paciente. Siempre pide confirmación.</li>
@@ -444,6 +450,7 @@ details p:last-child { margin-bottom: 0; }
         <i class="pin" style="--x:1232;--y:330">8</i>
         <i class="pin" style="--x:1330;--y:302">9</i>
         <i class="pin" style="--x:1368;--y:302">10</i>
+        <i class="pin" style="--x:1068;--y:279">11</i>
       </figure>
       <ol class="legend">
         <li><strong>Buscador.</strong> Encuentra un reporte por el nombre del paciente, aunque escribas sin acentos o con un pequeño error.</li>
@@ -456,6 +463,7 @@ details p:last-child { margin-bottom: 0; }
         <li><strong>Subir o Gestionar.</strong> Sube los archivos de esa cita, o administra los que ya existen.</li>
         <li><strong>Compartir</strong><span class="tag-new">Nuevo</span>. Envía los archivos a alguien externo que no tiene cuenta en OrthoRad. Mira <a href="#compartir">Compartir resultados</a>.</li>
         <li><strong>Historial de compartidos</strong><span class="tag-new">Nuevo</span>. Con quién se compartió este reporte y qué hizo cada persona con los archivos.</li>
+        <li><strong>Ordenar por columna</strong><span class="tag-new">Nuevo</span>. Pulsa el nombre de una columna (Paciente, Servicio, Fecha, Notas, Estado o Archivos) para ordenar la tabla; púlsalo otra vez para invertir el orden. La flecha ▲ o ▼ marca la columna activa; en la captura, Archivos de más a menos. Al entrar, la tabla muestra primero la cita más reciente.</li>
       </ol>
       <p>La columna <strong>Estado</strong> dice «Pendiente» cuando aún no hay archivos y «Subido» cuando ya están.</p>
 
@@ -692,8 +700,12 @@ details p:last-child { margin-bottom: 0; }
         <li><strong>Encabezados con flecha.</strong> Al pulsarlos puedes acotar la lista por fecha, usuario, rol, acción u objeto. Usa el objeto <strong>Reportes compartidos</strong> para ver solo lo relacionado con compartir.</li>
         <li><strong>Usuario.</strong> Cuando quien actúa es una persona externa que recibió un enlace, aparece su correo con el rol <strong>Público</strong>.</li>
         <li><strong>Acción.</strong> El tipo de acción: <span class="chip k">Creación</span> <span class="chip m">Edición</span> <span class="chip r">Eliminación</span> y, nuevas, <span class="chip k">Compartido</span> (compartir, cambiar archivos visibles o revocar) y <span class="chip c">Descarga</span> (una persona externa descargó un archivo).</li>
-        <li><strong>Flecha de la derecha.</strong> Despliega el detalle completo de esa acción. Al final de la lista, <strong>Anterior</strong> y <strong>Siguiente</strong> pasan de página.</li>
+        <li><strong>Flecha de la derecha.</strong> Despliega el detalle completo de esa acción.</li>
       </ol>
+      <div class="note new">
+        <b class="t">100 registros por página</b>
+        <p>Cuando hay más de 100 registros, junto al total aparece <strong>‹ Mostrando 1–100 · página 1 de 3 ›</strong>: la flecha <strong>›</strong> lleva a los registros más antiguos y <strong>‹</strong> a los más recientes. Los mismos botones, <strong>Anterior</strong> y <strong>Siguiente</strong>, están debajo de la tabla.</p>
+      </div>
       <div class="note">
         <b class="t">Qué queda registrado</b>
         <p>Crear, editar y eliminar citas, pacientes y clínicas; dar o quitar accesos; restablecer contraseñas; compartir reportes, cambiar sus archivos visibles o revocarlos; y lo que hace la persona externa: abrir el enlace, ver y descargar archivos.</p>
@@ -775,10 +787,20 @@ details p:last-child { margin-bottom: 0; }
       <p class="purpose">Las mejoras más recientes del panel, de la más nueva a la más antigua.</p>
       <ol class="changelog">
         <li>
+          <time datetime="2026-12-06">6 de diciembre de 2026</time>
+          <ul>
+            <li><strong>Reportes</strong>: la tabla se ordena por cualquier columna; al entrar muestra primero la cita más reciente.</li>
+            <li><strong>Pacientes</strong>: tarjetas agrupadas por el día de la cita más reciente, con orden por fecha o nombre y filtro por servicios. Cada tarjeta muestra los servicios que pidió el paciente.</li>
+            <li><strong>Historial</strong>: 100 registros por página, con botones para ir a registros anteriores también arriba de la tabla.</li>
+            <li>Las listas largas (Reportes, Citas, Pacientes, Socios, Historial) ya se pueden desplazar hasta el final.</li>
+            <li>El historial de compartidos indica si lo compartió el <strong>Personal OrthoRad</strong> o una <strong>Clínica asociada</strong>.</li>
+          </ul>
+        </li>
+        <li>
           <time datetime="2026-12-01">1 de diciembre de 2026</time>
           <ul>
             <li><strong>Compartir resultados</strong> con personas sin cuenta: enlace de 14 días, verificación por código, archivos visibles editables y opción de revocar.</li>
-            <li><strong>Historial de compartidos</strong> por reporte: quién lo compartió (personal o clínica), accesos, vistas y descargas.</li>
+            <li><strong>Historial de compartidos</strong> por reporte: accesos, vistas y descargas de cada persona.</li>
             <li><strong>Historial</strong> registra compartidos y descargas de personas externas.</li>
             <li><strong>Reportes</strong>: nueva columna Notas, archivos con Ver y descarga directa, y columna Acciones que reúne Gestionar y Compartir.</li>
           </ul>
@@ -805,7 +827,7 @@ details p:last-child { margin-bottom: 0; }
           </ul>
         </li>
       </ol>
-      <p class="foot">Guía actualizada el 1 de diciembre de 2026. Las capturas corresponden a la versión actual del panel, con datos de demostración.</p>
+      <p class="foot">Guía actualizada el 6 de diciembre de 2026. Las capturas corresponden a la versión actual del panel, con datos de demostración.</p>
     </section>
 
   </main>

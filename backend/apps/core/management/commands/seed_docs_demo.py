@@ -14,6 +14,8 @@ captures every email in memory (nothing is sent).
 """
 
 import re
+from datetime import timedelta
+
 import requests
 from django.conf import settings
 from django.contrib.auth.models import User
@@ -53,6 +55,14 @@ APPOINTMENTS = [
      ["CBCT ATM"], "pending", "1", "Dolor en ATM derecha desde hace 2 meses.", [], True),
     ("Fernando Gómez", "fernando.gomez", "5577-6630", "1969-03-08", "15:30",
      ["Radiografía Panorámica"], "pending", "1", "", [], False),
+    # Earlier days, so the Pacientes page shows several day headings. A
+    # "-N HH:MM" time means N days before today.
+    ("Sofía Morales", "sofia.morales", "5563-4410", "1995-07-19", "-2 09:30",
+     ["Radiografía Panorámica", "Radiografía ATM"], "completed", "1", "", [], True),
+    ("Diego Castillo", "diego.castillo", "5508-9931", "1978-02-03", "-2 15:00",
+     ["CBCT Completa (Maxilar Superior e Inferior)"], "completed", "2", "", [], False),
+    ("Valeria Ruiz", "valeria.ruiz", "5517-2286", "2001-10-27", "-5 11:00",
+     ["Periapicales"], "completed", "1", "", [], True),
 ]
 
 CONTENT = {
@@ -128,7 +138,12 @@ class Command(BaseCommand):
         now = timezone.localtime()
         created = {}
         for (name, user, phone, dob, hhmm, svc, status, room, notes, files, referred) in APPOINTMENTS:
+            days_ago = 0
+            if hhmm.startswith("-"):
+                offset, hhmm = hhmm[1:].split(" ")
+                days_ago = int(offset)
             hour, minute = map(int, hhmm.split(":"))
+            day = now - timedelta(days=days_ago)
             res = client.post(
                 "/api/appointments/",
                 {
@@ -138,7 +153,7 @@ class Command(BaseCommand):
                     "date_of_birth": dob,
                     "services": [services[s] for s in svc],
                     "referring_partner": partner.id if referred else None,
-                    "scheduled_at": now.replace(hour=hour, minute=minute, second=0, microsecond=0).isoformat(),
+                    "scheduled_at": day.replace(hour=hour, minute=minute, second=0, microsecond=0).isoformat(),
                     "room": room,
                     "notes": notes,
                     "status": status,
