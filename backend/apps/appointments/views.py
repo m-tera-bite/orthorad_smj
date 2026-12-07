@@ -241,6 +241,31 @@ def _patient_queryset(request):
     )
 
 
+def attach_patient_services(rows, appointments):
+    """Adds `services` — the sorted names of every service a patient has
+    requested — to rows aggregated by (patient_name, patient_email,
+    patient_phone) from `appointments`. Two queries total, whatever the
+    number of patients. Appointments that only have the legacy single
+    `service` column fall back to it."""
+    key_fields = ("patient_name", "patient_email", "patient_phone")
+    found = {}
+    pairs = list(
+        appointments.filter(services__isnull=False)
+        .values_list(*key_fields, "services__name")
+        .distinct()
+    ) + list(
+        appointments.filter(services__isnull=True, service__isnull=False)
+        .values_list(*key_fields, "service__name")
+        .distinct()
+    )
+    for name, email, phone, service in pairs:
+        found.setdefault((name, email, phone), set()).add(service)
+    for row in rows:
+        key = tuple(row[f] for f in key_fields)
+        row["services"] = sorted(found.get(key, ()), key=str.casefold)
+    return rows
+
+
 class PatientsListView(APIView):
     """Staff view of distinct patients (aggregated from appointments).
 
@@ -270,7 +295,7 @@ class PatientsListView(APIView):
         else:
             rows = rows.order_by("patient_name")
 
-        rows = list(rows)
+        rows = attach_patient_services(list(rows), Appointment.objects.all())
         log_action(
             request,
             AuditLog.Action.VIEW,

@@ -36,6 +36,40 @@ type ClinicFilter = "all" | "none" | `${number}`;
 
 type Filter = "todos" | "pendientes" | "subidos";
 
+type SortKey = "paciente" | "servicio" | "fecha" | "notas" | "estado" | "archivos";
+type SortState = { key: SortKey; dir: "asc" | "desc" };
+
+// Table columns; `sort` marks the sortable ones.
+const COLUMNS: { label: string; sort?: SortKey }[] = [
+  { label: "Paciente", sort: "paciente" },
+  { label: "Servicio", sort: "servicio" },
+  { label: "Fecha", sort: "fecha" },
+  { label: "Notas", sort: "notas" },
+  { label: "Estado", sort: "estado" },
+  { label: "Archivos", sort: "archivos" },
+  { label: "Acciones" },
+];
+
+const DEFAULT_SORT: SortState = { key: "fecha", dir: "desc" };
+
+function compareRows(a: AppointmentRow, b: AppointmentRow, key: SortKey): number {
+  const text = (x: string, y: string) => x.localeCompare(y, "es", { sensitivity: "base" });
+  const files = (r: AppointmentRow) => r.report?.files.length ?? 0;
+  switch (key) {
+    case "paciente": return text(a.patient_name, b.patient_name);
+    case "servicio": return text(a.service_list?.[0] ?? a.service_name, b.service_list?.[0] ?? b.service_name);
+    case "fecha": return Date.parse(a.scheduled_at) - Date.parse(b.scheduled_at);
+    case "notas": {
+      // Rows without notes always go last.
+      const na = a.notes?.trim() ?? "", nb = b.notes?.trim() ?? "";
+      if (!na || !nb) return 0;
+      return text(na, nb);
+    }
+    case "estado": return Number(files(a) > 0) - Number(files(b) > 0);
+    case "archivos": return files(a) - files(b);
+  }
+}
+
 const FILTERS: { key: Filter; label: string }[] = [
   { key: "todos", label: "Todos" },
   { key: "pendientes", label: "Pendientes" },
@@ -62,6 +96,8 @@ export default function Reportes() {
   const [search, setSearch] = useState("");
   const [clinicFilter, setClinicFilter] = useState<ClinicFilter>("all");
   const [partners, setPartners] = useState<{ id: number; name: string }[]>([]);
+  // null = default order: newest appointment first, or best match while searching.
+  const [sort, setSort] = useState<SortState | null>(null);
 
   function load() {
     api.get("/appointments/").then(({ data }) => setAppointments(data)).finally(() => setLoading(false));
@@ -111,7 +147,28 @@ export default function Reportes() {
     if (clinicFilter !== "all") return a.referring_partner === Number(clinicFilter);
     return true;
   });
-  const filtered = fuzzyFilter(byStatusAndClinic, search, (a) => a.patient_name);
+  const matches = fuzzyFilter(byStatusAndClinic, search, (a) => a.patient_name);
+  const activeSort: SortState | null = sort ?? (search.trim() ? null : DEFAULT_SORT);
+  const filtered = activeSort
+    ? [...matches].sort((a, b) => {
+        if (activeSort.key === "notas") {
+          const ea = !a.notes?.trim(), eb = !b.notes?.trim();
+          if (ea !== eb) return ea ? 1 : -1;
+        }
+        const c = compareRows(a, b, activeSort.key);
+        const dir = activeSort.dir === "asc" ? 1 : -1;
+        // Ties: newest appointment first.
+        return c !== 0 ? c * dir : Date.parse(b.scheduled_at) - Date.parse(a.scheduled_at);
+      })
+    : matches;
+
+  function toggleSort(key: SortKey) {
+    setSort((prev) => {
+      const current = prev ?? (search.trim() ? null : DEFAULT_SORT);
+      if (current?.key === key) return { key, dir: current.dir === "asc" ? "desc" : "asc" };
+      return { key, dir: key === "fecha" || key === "archivos" ? "desc" : "asc" };
+    });
+  }
   const isFiltering = !!search.trim() || clinicFilter !== "all" || filter !== "todos";
 
   function handleUploaded(appointmentId: number, uploadedAt: string, newFiles: ReportFile[]) {
@@ -273,11 +330,32 @@ export default function Reportes() {
               <table className="w-full text-sm font-quicksand">
                 <thead>
                   <tr style={{ backgroundColor: "#f5ede3" }}>
-                    {["Paciente", "Servicio", "Fecha", "Notas", "Estado", "Archivos", "Acciones"].map((h) => (
-                      <th key={h} className="text-left text-primary font-montserrat font-bold text-[12px] px-4 py-3">
-                        {h}
-                      </th>
-                    ))}
+                    {COLUMNS.map(({ label, sort: key }) => {
+                      const active = key && activeSort?.key === key;
+                      return (
+                        <th
+                          key={label}
+                          className="text-left text-primary font-montserrat font-bold text-[12px] px-4 py-3"
+                          aria-sort={active ? (activeSort!.dir === "asc" ? "ascending" : "descending") : undefined}
+                        >
+                          {key ? (
+                            <button
+                              type="button"
+                              onClick={() => toggleSort(key)}
+                              title={`Ordenar por ${label.toLowerCase()}`}
+                              className="inline-flex items-center gap-1 hover:text-secondary transition-colors"
+                            >
+                              {label}
+                              <span className={`text-[10px] ${active ? "text-secondary" : "text-primary/25"}`}>
+                                {active ? (activeSort!.dir === "asc" ? "▲" : "▼") : "▲▼"}
+                              </span>
+                            </button>
+                          ) : (
+                            label
+                          )}
+                        </th>
+                      );
+                    })}
                   </tr>
                 </thead>
                 <tbody>

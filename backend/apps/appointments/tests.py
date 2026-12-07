@@ -106,3 +106,36 @@ class MultiServiceAppointmentTests(APITestCase):
             scheduled_at=timezone.now() + timedelta(days=1),
         )
         self.assertEqual(appt.service_names, "Cefalometría")
+
+
+class PatientServicesTests(APITestCase):
+    def test_patient_lists_include_requested_services(self):
+        from apps.partners.models import Partner, PartnerUser
+
+        pano = Service.objects.create(name="Panorámica")
+        cbct = Service.objects.create(name="CBCT")
+        carpal = Service.objects.create(name="Carpal")
+        clinic = Partner.objects.create(name="Clínica A")
+        staff = User.objects.create_user("s@x.com", email="s@x.com", is_staff=True)
+        partner_user = User.objects.create_user("p@a.com", email="p@a.com")
+        PartnerUser.objects.create(user=partner_user, partner=clinic)
+
+        def book(services, partner=None, legacy_only=False):
+            a = Appointment.objects.create(
+                patient_name="Ana", patient_email="ana@x.com", service=services[0],
+                referring_partner=partner, scheduled_at=timezone.now(),
+            )
+            if not legacy_only:
+                a.services.set(services)
+
+        book([pano, cbct], partner=clinic)
+        book([carpal])                     # walk-in, not referred by the clinic
+        book([pano], legacy_only=True)     # only the legacy single column
+
+        self.client.force_authenticate(staff)
+        row = self.client.get("/api/appointments/patients/").data[0]
+        self.assertEqual(row["services"], ["Carpal", "CBCT", "Panorámica"])
+
+        self.client.force_authenticate(partner_user)
+        row = self.client.get("/api/partners/portal/patients/").data[0]
+        self.assertEqual(row["services"], ["CBCT", "Panorámica"])

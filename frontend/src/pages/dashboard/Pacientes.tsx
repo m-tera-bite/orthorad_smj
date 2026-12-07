@@ -1,6 +1,14 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import api from "../../api/client";
+import {
+  PatientGroupSection,
+  PatientSort,
+  PatientToolbar,
+  allServices,
+  filterByServices,
+  groupPatients,
+} from "../../components/ui/PatientGroups";
 import NewAppointmentModal from "../../components/dashboard/NewAppointmentModal";
 import EditPatientModal, { patientQuery } from "../../components/dashboard/EditPatientModal";
 import ConfirmDialog from "../../components/ui/ConfirmDialog";
@@ -12,6 +20,7 @@ interface Patient {
   date_of_birth: string | null;
   appointment_count: number;
   last_appointment: string | null;
+  services?: string[];
 }
 
 function formatDate(iso: string | null) {
@@ -28,6 +37,8 @@ export default function Pacientes() {
   const [patients, setPatients] = useState<Patient[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
+  const [sort, setSort] = useState<PatientSort>("date_desc");
+  const [serviceFilter, setServiceFilter] = useState<string[]>([]);
   const [showNew, setShowNew] = useState(false);
   const [editing, setEditing] = useState<Patient | null>(null);
   const [deleting, setDeleting] = useState<Patient | null>(null);
@@ -43,11 +54,13 @@ export default function Pacientes() {
     setPatients((prev) => prev.filter((p) => p !== patient));
   }
 
-  const filtered = patients.filter(
+  const filtered = filterByServices(patients, serviceFilter).filter(
     (p) =>
       p.patient_name.toLowerCase().includes(search.toLowerCase()) ||
       p.patient_email.toLowerCase().includes(search.toLowerCase())
   );
+  const groups = groupPatients(filtered, sort);
+  const isFiltering = !!search || serviceFilter.length > 0;
 
   return (
     <div className="flex-1 flex flex-col overflow-hidden">
@@ -74,8 +87,9 @@ export default function Pacientes() {
         className="flex-1 overflow-y-auto flex flex-col gap-5 [&>*]:shrink-0"
         style={{ backgroundColor: "#fffcf7", padding: "24px 40px 40px" }}
       >
-        {/* Search */}
-        <div className="relative max-w-sm">
+        {/* Search, sort and service filter */}
+        <div className="flex items-center gap-4 flex-wrap">
+        <div className="relative w-full max-w-sm">
           <svg className="absolute left-3 top-1/2 -translate-y-1/2 text-alternative" width="15" height="15" viewBox="0 0 15 15" fill="none">
             <circle cx="6.5" cy="6.5" r="5" stroke="currentColor" strokeWidth="1.4" />
             <path d="M10.5 10.5l3 3" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
@@ -87,6 +101,14 @@ export default function Pacientes() {
             onChange={(e) => setSearch(e.target.value)}
             className="w-full pl-9 pr-4 py-2.5 border border-divider rounded-[10px] text-text font-quicksand text-sm focus:outline-none focus:border-secondary bg-white"
           />
+        </div>
+        <PatientToolbar
+          sort={sort}
+          onSort={setSort}
+          services={allServices(patients)}
+          selected={serviceFilter}
+          onSelected={setServiceFilter}
+        />
         </div>
 
         {loading ? (
@@ -101,18 +123,20 @@ export default function Pacientes() {
                 <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7" strokeLinecap="round" />
               </svg>
               <p className="text-primary font-montserrat font-bold text-[16px] mb-2">
-                {search ? "Sin resultados" : "No hay pacientes aún"}
+                {isFiltering ? "Sin resultados" : "No hay pacientes aún"}
               </p>
               <p className="text-text font-quicksand text-sm">
-                {search
-                  ? "Intenta con otro nombre o correo."
+                {isFiltering
+                  ? "Intenta con otro nombre, correo o servicio."
                   : "Los pacientes aparecerán aquí cuando se registren citas."}
               </p>
             </div>
           </div>
         ) : (
-          <div className="grid gap-4" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))" }}>
-            {filtered.map((p) => (
+          <div className="flex flex-col gap-8">
+            {groups.map((g) => (
+            <PatientGroupSection key={g.key} label={g.label} count={g.items.length} noun={["paciente", "pacientes"]}>
+            {g.items.map((p) => (
               <div key={p.patient_email || `${p.patient_name}|${p.patient_phone}`} className="bg-white rounded-[10px] overflow-hidden">
                 <div className="bg-primary px-4 py-3">
                   <p className="text-white font-montserrat font-bold text-[15px] truncate">{p.patient_name}</p>
@@ -137,6 +161,15 @@ export default function Pacientes() {
                     </svg>
                     <span>{p.date_of_birth ? formatDate(p.date_of_birth) : "Sin fecha de nacimiento"}</span>
                   </div>
+                  {p.services && p.services.length > 0 && (
+                    <div className="flex items-start gap-2 text-text font-quicksand text-sm" title={p.services.join(", ")}>
+                      <svg width="13" height="13" viewBox="0 0 13 13" fill="none" className="text-alternative flex-shrink-0 mt-1">
+                        <rect x="1.5" y="1.5" width="10" height="10" rx="1.5" stroke="currentColor" strokeWidth="1.2" />
+                        <path d="M4 5h5M4 8h3" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
+                      </svg>
+                      <span className="line-clamp-2">{p.services.join(", ")}</span>
+                    </div>
+                  )}
                   <div className="flex items-center justify-between mt-3 pt-3 border-t border-divider">
                     <div className="flex items-center gap-2">
                       <span className="bg-secondary text-white font-montserrat font-bold text-[11px] rounded-[10px] px-2 py-0.5">
@@ -187,6 +220,8 @@ export default function Pacientes() {
                   </div>
                 </div>
               </div>
+            ))}
+            </PatientGroupSection>
             ))}
           </div>
         )}

@@ -13,6 +13,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.appointments.models import Appointment
+from apps.appointments.views import attach_patient_services
 from apps.audit.models import AuditLog
 from apps.audit.services import log_action
 
@@ -348,7 +349,9 @@ class PartnerPatientsView(APIView):
             )
             .order_by("patient_name")
         )
-        rows = list(rows)
+        rows = attach_patient_services(
+            list(rows), Appointment.objects.filter(referring_partner=partner)
+        )
         log_action(
             request,
             AuditLog.Action.VIEW,
