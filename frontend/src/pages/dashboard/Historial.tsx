@@ -263,6 +263,9 @@ function CheckboxList({
   );
 }
 
+// Entries per page; older entries are reached with Anterior / Siguiente.
+const PAGE_SIZE = 100;
+
 export default function Historial() {
   const [data, setData] = useState<AuditResponse | null>(null);
   const [loading, setLoading] = useState(true);
@@ -276,11 +279,16 @@ export default function Historial() {
   const [dateFrom, setDateFrom] = useState("");
   const [dateTo, setDateTo] = useState("");
   const [expandedId, setExpandedId] = useState<number | null>(null);
+  const tableScrollRef = useRef<HTMLDivElement>(null);
+
+  // A new page starts at its first (newest) entry.
+  useEffect(() => { tableScrollRef.current?.scrollTo({ top: 0 }); }, [page]);
 
   function load() {
     setLoading(true);
     const params = new URLSearchParams();
     params.set("page", String(page));
+    params.set("page_size", String(PAGE_SIZE));
     if (actions.length > 0 && actions.length < ACTION_OPTIONS.length) {
       params.set("action", actions.join(","));
     }
@@ -313,7 +321,7 @@ export default function Historial() {
     setPage(1);
   }
 
-  const totalPages = data ? Math.max(1, Math.ceil(data.count / 50)) : 1;
+  const totalPages = data ? Math.max(1, Math.ceil(data.count / PAGE_SIZE)) : 1;
   const dateActive = Boolean(dateFrom || dateTo);
   const actorActive = Boolean(actor);
   const actionsActive = actions.length !== ACTION_OPTIONS.length - 1 || actions.includes("view");
@@ -355,9 +363,34 @@ export default function Historial() {
               className="flex-shrink-0 flex items-center justify-between"
               style={{ backgroundColor: "#f5ede3", padding: "14px 20px" }}
             >
-              <span className="text-secondary font-montserrat font-bold text-[16px]">
-                {data?.count ?? 0} {data?.count === 1 ? "registro" : "registros"}
-              </span>
+              <div className="flex items-center gap-4 flex-wrap">
+                <span className="text-secondary font-montserrat font-bold text-[16px]">
+                  {data?.count ?? 0} {data?.count === 1 ? "registro" : "registros"}
+                </span>
+                {data && data.count > PAGE_SIZE && (
+                  <span className="flex items-center gap-2 text-text font-quicksand text-[12px]">
+                    <button
+                      type="button"
+                      disabled={!data.previous}
+                      onClick={() => setPage((p) => Math.max(1, p - 1))}
+                      aria-label="Página anterior"
+                      className="w-7 h-7 rounded-[8px] border border-primary/40 text-primary hover:bg-primary hover:text-white transition-colors disabled:opacity-30 disabled:pointer-events-none"
+                    >
+                      ‹
+                    </button>
+                    Mostrando {(page - 1) * PAGE_SIZE + 1}–{Math.min(page * PAGE_SIZE, data.count)} · página {page} de {totalPages}
+                    <button
+                      type="button"
+                      disabled={!data.next}
+                      onClick={() => setPage((p) => p + 1)}
+                      aria-label="Página siguiente (registros más antiguos)"
+                      className="w-7 h-7 rounded-[8px] border border-primary/40 text-primary hover:bg-primary hover:text-white transition-colors disabled:opacity-30 disabled:pointer-events-none"
+                    >
+                      ›
+                    </button>
+                  </span>
+                )}
+              </div>
               {anyFilterActive && (
                 <button
                   type="button"
@@ -368,7 +401,7 @@ export default function Historial() {
                 </button>
               )}
             </div>
-            <div className="overflow-auto flex-1 min-h-0">
+            <div ref={tableScrollRef} className="overflow-auto flex-1 min-h-0">
               <table className="w-full text-sm font-quicksand table-fixed">
                 <colgroup>
                   <col style={{ width: "13%" }} />
@@ -574,7 +607,7 @@ export default function Historial() {
         )}
 
         {/* Pagination */}
-        {data && data.count > 50 && (
+        {data && data.count > PAGE_SIZE && (
           <div className="flex items-center justify-center gap-4 flex-shrink-0">
             <button
               disabled={!data.previous}
