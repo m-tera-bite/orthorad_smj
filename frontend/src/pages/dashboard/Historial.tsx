@@ -355,10 +355,9 @@ export default function Historial() {
             Cargando...
           </div>
         ) : (
-          <div
-            className="bg-white rounded-[10px] flex flex-col flex-1 min-h-0"
-            style={{ maxHeight: "calc(100vh - 260px)" }}
-          >
+          // Fills the screen below the header; the rows scroll inside it so
+          // the column headers (with their filters) stay in view.
+          <div className="bg-white rounded-[10px] flex flex-col flex-1 min-h-0">
             <div
               className="flex-shrink-0 flex items-center justify-between"
               style={{ backgroundColor: "#f5ede3", padding: "14px 20px" }}
